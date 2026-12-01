@@ -1,44 +1,96 @@
 import React, { useState } from "react";
 import type { Expense, Income } from "../App";
-import { IoBusOutline, IoFastFoodOutline } from "react-icons/io5";
-import { FaFileInvoiceDollar, FaNewspaper, FaShirt } from "react-icons/fa6";
-import { FaHome, FaRegQuestionCircle, FaShoppingBag } from "react-icons/fa";
+import {
+  Bus,
+  Utensils,
+  Receipt,
+  Newspaper,
+  Shirt,
+  Home,
+  HelpCircle,
+  ShoppingBag,
+  Calendar,
+} from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface AddTransactionProps {
   onClose: () => void;
   setTransaction: (transaction: Expense | Income) => void;
-  editingTransaction?: Expense | null; // Optional editing object
+  editingTransaction?: Expense | null;
 }
 
-function AddTransaction({ onClose, setTransaction, editingTransaction }: AddTransactionProps) {
-  const [type, setType] = useState<"income" | "expense" | null>(editingTransaction ? editingTransaction.type === "Expense" ? "expense" : "income" : "expense");
+const CATEGORIES = [
+  { value: "Groceries", label: "Groceries", icon: ShoppingBag },
+  { value: "Food", label: "Food", icon: Utensils },
+  { value: "Transport", label: "Transport", icon: Bus },
+  { value: "Utilities", label: "Utilities", icon: Home },
+  { value: "Shopping", label: "Shopping", icon: Shirt },
+  { value: "Bills", label: "Bills", icon: Receipt },
+  { value: "Subscription", label: "Subscription", icon: Newspaper },
+  { value: "Other", label: "Other", icon: HelpCircle },
+];
 
-  // Controlled form state
-  const [description, setDescription] = useState(editingTransaction?.text || "");
-  const [amount, setAmount] = useState(editingTransaction?.amount.toString() || "");
+function AddTransaction({
+  onClose,
+  setTransaction,
+  editingTransaction,
+}: AddTransactionProps) {
+  const [type, setType] = useState<"income" | "expense">(
+    editingTransaction
+      ? editingTransaction.type === "Expense"
+        ? "expense"
+        : "income"
+      : "expense",
+  );
+
+  const [description, setDescription] = useState(
+    editingTransaction?.text || "",
+  );
+  const [amount, setAmount] = useState(
+    editingTransaction?.amount.toString() || "",
+  );
   const [category, setCategory] = useState(editingTransaction?.category || "");
-  const [date] = useState(new Date().toISOString().split("T")[0]);
+  const [date] = useState(
+    editingTransaction?.date || new Date().toISOString().split("T")[0],
+  );
 
-  const handleSubmit = (e: React.SubmitEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!type) return;
 
-    if (type=="expense"){
+    if (type === "expense") {
       const expense: Expense = {
         id: editingTransaction?.id || Date.now().toString(),
-        text:description||"Untitled",
-        amount:Number(amount)||0,
-        category:category||"General",
-        date:date,
-        type:"Expense",
+        text: description || "Untitled",
+        amount: Number(amount) || 0,
+        category: category || "General",
+        date,
+        type: "Expense",
       };
       setTransaction(expense);
-    }else{
+    } else {
       const income: Income = {
         id: editingTransaction?.id || Date.now().toString(),
-        amount:Number(amount)||0,
-        date:date,
-        type:"Income",
+        amount: Number(amount) || 0,
+        date,
+        type: "Income",
       };
       setTransaction(income);
     }
@@ -47,155 +99,147 @@ function AddTransaction({ onClose, setTransaction, editingTransaction }: AddTran
   };
 
   return (
-    <div
-      className="modal modal-middle modal-open w-full h-full bg-black/40"
-      role="dialog"
+    <Dialog
+      open={true}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
     >
-      <div className="modal-box">
-        <h3 className="font-bold text-lg">
-          {editingTransaction ? "Update Expense" : "Add Transaction"}
-        </h3>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>
+            {editingTransaction ? "Update Expense" : "Add Transaction"}
+          </DialogTitle>
+          <DialogDescription>
+            {editingTransaction
+              ? "Edit the details of your recorded expense."
+              : "Record a new expense or income entry for this month."}
+          </DialogDescription>
+        </DialogHeader>
+
         {!editingTransaction && (
-          <div className="flex gap-2 p-1">
-            <button
-              className={`btn flex-1 rounded-full ${type === "expense" ? "btn-neutral" : "btn-outline"}`}
+          <div
+            className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1"
+            role="tablist"
+            aria-label="Transaction type"
+          >
+            <Button
+              type="button"
+              role="tab"
+              aria-selected={type === "expense"}
+              variant={type === "expense" ? "default" : "ghost"}
+              size="sm"
+              className="cursor-pointer"
               onClick={() => setType("expense")}
             >
               Expense
-            </button>
-            <button
-              className={`btn flex-1 rounded-full ${type === "income" ? "btn-neutral" : "btn-outline"}`}
+            </Button>
+            <Button
+              type="button"
+              role="tab"
+              aria-selected={type === "income"}
+              variant={type === "income" ? "default" : "ghost"}
+              size="sm"
+              className="cursor-pointer"
               onClick={() => setType("income")}
             >
               Income
-            </button>
+            </Button>
           </div>
         )}
-        {/*If type is expense show expense form */}
-        {type === "expense" && (
-          <div className="modal-action block">
-            {/** Expense form here */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleSubmit(e);
-                onClose();
-              }}
-              className="flex flex-col gap-4"
+
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <Calendar className="size-3.5" aria-hidden="true" />
+            <span>{date}</span>
+          </div>
+
+          {type === "expense" && (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="description">Description</Label>
+              <Input
+                type="text"
+                id="description"
+                name="description"
+                placeholder="e.g. Morning coffee"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                autoFocus
+              />
+            </div>
+          )}
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="amount">Amount ($)</Label>
+            <Input
+              type="number"
+              step="0.01"
+              min="0"
+              id="amount"
+              name="amount"
+              placeholder="e.g. 50.00"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              className="tabular-nums"
+              autoFocus={type === "income"}
+            />
+          </div>
+
+          {type === "expense" && (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="category">Category</Label>
+              <Select
+                value={category}
+                onValueChange={(val) => setCategory(val ?? "")}
+              >
+                <SelectTrigger id="category" className="w-full cursor-pointer">
+                  <SelectValue>
+                    {category || (
+                      <span className="text-muted-foreground">
+                        Select a category
+                      </span>
+                    )}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {CATEGORIES.map((cat) => {
+                    const Icon = cat.icon;
+                    return (
+                      <SelectItem
+                        key={cat.value}
+                        value={cat.value}
+                        className="cursor-pointer"
+                      >
+                        <Icon
+                          className="size-4 text-muted-foreground"
+                          aria-hidden="true"
+                        />
+                        <span>{cat.label}</span>
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
+          <DialogFooter className="mt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              className="cursor-pointer"
             >
-              <div className="form-control opacity-70">{date}</div>
-
-              <div>
-                <div>
-                  <label htmlFor="description">
-                    <span className="label-text">
-                      Description
-                    </span>
-                  </label>
-                </div>
-                <div>
-                  <input
-                    type="text"
-                    id="description"
-                    name="description"
-                    className="input input-bordered w-full"
-                    placeholder="e.g. buy coffee"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                  />
-                </div>
-              </div>
-
-              <div className="form-control">
-                <label className="label" htmlFor="amount">
-                  <span className="label-text">Amount</span>
-                </label>
-                <input
-                  type="number"
-                  id="amount"
-                  name="amount"
-                  className="input input-bordered w-full"
-                  placeholder="e.g. 50"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                />
-              </div>
-
-              <div className="form-control">
-                <label className="label" htmlFor="category">
-                  <span className="label-text">Category</span>
-                </label>
-                <select
-                  id="category"
-                  name="category"
-                  className="select select-bordered w-full"
-                  value={category || "Food"}
-                  onChange={(e) => setCategory(e.target.value)}
-                >
-                  <option value="">Select a category</option>
-                  <option value="Groceries"><FaShoppingBag/>Groceries</option>
-                  <option value="Food"><IoFastFoodOutline size={20}/>Food</option>
-                  <option value="Transport"><IoBusOutline size={20}/>Transport</option>
-                  <option value="Utilities"><FaHome size={20}/>Utilities</option>
-                  <option value="Shopping"><FaShirt size={20}/>Shopping</option>
-                  <option value="Bills"><FaFileInvoiceDollar size={20}/>Bills</option>
-                  <option value="Subscription"><FaNewspaper size={20}/>Subscription</option>
-                  <option value="Other"><FaRegQuestionCircle size={20}/>Other</option>
-                </select>
-              </div>
-
-              <div className="modal-action gap-2">
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  onClick={onClose}
-                >
-                  Close
-                </button>
-                <button type="submit" className="btn btn-accent">
-                  {editingTransaction ? "Update" : "Save"}
-                </button>
-              </div>
-            </form>
-          </div>
-        )}
-        {/*If type is income show income form*/}
-        {type === "income" && (
-          <div className="modal-action block">
-            {/** Income form here */}
-            <form method="dialog" onSubmit={handleSubmit}>
-              <div className="form-control opacity-70">{date}</div>
-              <div className="form-control mt-4">
-                <label className="label" htmlFor="amount">
-                  <span className="label-text">Amount</span>
-                </label>
-                <input
-                  type="number"
-                  id="amount"
-                  name="amount"
-                  className="input input-bordered w-full"
-                  placeholder="e.g. 50"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                />
-              </div>
-              <div className="modal-action gap-2">
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  onClick={()=>{onClose()}}
-                >
-                  Close
-                </button>
-                <button type="submit" className="btn btn-accent" >
-                  {editingTransaction ? "Update" : "Save"}
-                </button>
-              </div>
-            </form>
-          </div>
-        )}
-      </div>
-    </div>
+              Cancel
+            </Button>
+            <Button type="submit" className="cursor-pointer">
+              {editingTransaction ? "Update" : "Save"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
+
 export default AddTransaction;

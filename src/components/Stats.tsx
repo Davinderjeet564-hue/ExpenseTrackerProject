@@ -1,57 +1,94 @@
-import { FiArrowUp, FiArrowDown } from "react-icons/fi";
-import { MdOutlineSavings } from "react-icons/md";
+import { ArrowDownLeft, ArrowUpRight, Wallet } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 
 interface StatsProps {
   income: number;
   expense: number;
 }
 
+function formatCurrency(value: number) {
+  const abs = Math.abs(value).toFixed(2);
+  return value < 0 ? `-$${abs}` : `$${abs}`;
+}
 
-function Stats({income=0, expense=0}: StatsProps) {
+function Stats({ income = 0, expense = 0 }: StatsProps) {
   const balance = income - expense;
-  return (
-    <div className="card bg-base-100 w-96">
-      <div className="card-body">
-        <h2 className="card-title mb-2">This Month</h2>
-        <div className="flex flex-row gap-3">
-          {/* Spending Pill */}
-          <div className="flex flex-row items-center gap-3 bg-[#bf5c6b] text-white p-1.5 pl-2.5 pr-6 rounded-full flex-1">
-            <div className="flex items-center justify-center w-9 h-9 rounded-full bg-white/30 text-white">
-              <FiArrowUp size={20} />
-            </div>
-            <div>
-              <span className="block text-[11px] text-white/70 leading-none mb-0.5">Spending</span>
-              <p className="text-sm font-bold leading-tight">${expense}</p>
-            </div>
-          </div>
 
-          {/* Income Pill */}
-          <div className="flex flex-row items-center gap-3 bg-[#3f6f4b] text-white p-1.5 pl-2.5 pr-6 rounded-full flex-1">
-            <div className="flex items-center justify-center w-9 h-9 rounded-full bg-white/30 text-white">
-              <FiArrowDown size={20} />
+  return (
+    <section aria-label="This month summary" className="w-full">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {/* Balance */}
+        <Card className="border border-border/80 bg-card/80 backdrop-blur-sm transition-colors hover:border-primary/30">
+          <CardContent className="flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Balance
+              </span>
+              <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <Wallet className="size-4" aria-hidden="true" />
+              </div>
             </div>
             <div>
-              <span className="block text-[11px] text-white/70 leading-none mb-0.5">Income</span>
-              <p className="text-sm font-bold leading-tight">${income}</p>
+              <p
+                className={`text-2xl font-bold tracking-tight tabular-nums ${
+                  balance < 0 ? "text-rose-600 dark:text-rose-400" : "text-foreground"
+                }`}
+              >
+                {formatCurrency(balance)}
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Net this month
+              </p>
             </div>
-          </div>
-        </div>
-        {/**Balance pill */}
-        <div className="flex flex-row items-center justify-center">
-          <div className="flex flex-row items-center gap-3 bg-neutral text-neutral-content p-1.5 pl-2.5 pr-6 rounded-full w-fit">
-            <div className="flex items-center justify-center w-9 h-9 rounded-full bg-neutral-content/20 text-neutral-content">
-              <MdOutlineSavings size={20} />
+          </CardContent>
+        </Card>
+
+        {/* Income */}
+        <Card className="border border-border/80 bg-card/80 backdrop-blur-sm transition-colors hover:border-emerald-500/30">
+          <CardContent className="flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Income
+              </span>
+              <div className="flex size-9 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                <ArrowDownLeft className="size-4" aria-hidden="true" />
+              </div>
             </div>
             <div>
-              <span className="block text-[11px] opacity-70 leading-none mb-0.5">Balance</span>
-              <p className="text-sm font-bold leading-tight">${balance}</p>
+              <p className="text-2xl font-bold tracking-tight tabular-nums text-emerald-600 dark:text-emerald-400">
+                {formatCurrency(income)}
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Total inflow
+              </p>
             </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
+
+        {/* Spending */}
+        <Card className="border border-border/80 bg-card/80 backdrop-blur-sm transition-colors hover:border-rose-500/30">
+          <CardContent className="flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Spending
+              </span>
+              <div className="flex size-9 items-center justify-center rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400">
+                <ArrowUpRight className="size-4" aria-hidden="true" />
+              </div>
+            </div>
+            <div>
+              <p className="text-2xl font-bold tracking-tight tabular-nums text-rose-600 dark:text-rose-400">
+                {formatCurrency(expense)}
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Total outflow
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       </div>
-    </div>
+    </section>
   );
 }
 
 export default Stats;
-

@@ -4,7 +4,8 @@ import Stats from "./components/Stats";
 import SearchBar from "./components/SearchBar";
 import AddTransaction from "./components/AddTransaction";
 import RecentTransactions from "./components/ShowRecentTransaction";
-import { MdOutlineNoteAdd } from "react-icons/md";
+import { Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export interface Expense {
   id: string;
@@ -99,9 +100,10 @@ function App() {
   );
 
   return (
-    <div className="min-h-screen bg-base-200 text-base-content pb-8">
+    <div className="min-h-screen bg-background text-foreground">
       <Header />
-      <div className="flex flex-row flex-wrap justify-evenly items-center m-4">
+
+      <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
         <Stats
           income={transactions.income.reduce(
             (acc, curr) => acc + curr.amount,
@@ -112,34 +114,40 @@ function App() {
             0,
           )}
         />
-        <SearchBar onSearch={setSearchQuery} />
-      </div>
-      <div className="flex flex-row justify-center items-center m-4">
-        <button
-          className="btn btn-outline btn-accent active:shadow-lg hover:shadow-lg focus:shadow-lg focus:outline-1 focus:outline-accent outline-offset-2 transition-all duration-200 ease-in-out"
-          onClick={() => setShowModal(!showModal)}
-        >
-          <MdOutlineNoteAdd size={24}/> Add
-        </button>
-      </div>
-      {showModal && (
-        <AddTransaction
-          onClose={() => setShowModal(false)}
-          setTransaction={addTransaction}
+
+        <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+          <SearchBar onSearch={setSearchQuery} />
+          <Button
+            type="button"
+            onClick={() => setShowModal(true)}
+            className="h-10 shrink-0 cursor-pointer gap-2 px-4"
+          >
+            <Plus className="size-4" aria-hidden="true" />
+            Add Transaction
+          </Button>
+        </div>
+
+        {showModal && (
+          <AddTransaction
+            onClose={() => setShowModal(false)}
+            setTransaction={addTransaction}
+          />
+        )}
+
+        {editingExpense && (
+          <AddTransaction
+            onClose={() => setEditingExpense(null)}
+            setTransaction={saveTransaction}
+            editingTransaction={editingExpense}
+          />
+        )}
+
+        <RecentTransactions
+          expense={filteredExpenses}
+          onDelete={deleteExpense}
+          onEdit={setEditingExpense}
         />
-      )}
-      {editingExpense && (
-        <AddTransaction
-          onClose={() => setEditingExpense(null)}
-          setTransaction={saveTransaction}
-          editingTransaction={editingExpense}
-        />
-      )}
-      <RecentTransactions
-        expense={filteredExpenses}
-        onDelete={deleteExpense}
-        onEdit={setEditingExpense}
-      />
+      </main>
     </div>
   );
 }
